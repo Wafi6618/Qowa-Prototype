@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Qowa Digital Workforce Platform - Enhanced Prototype</title>
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --surface:#ffffff;
+      --primary:#16c0c8;
+      --primary-dark:#0d5c86;
+      --blue:#3478f6;
+      --green:#25c685;
+      --purple:#9a58ff;
+      --orange:#f6a73b;
+      --red:#ff647e;
+      --text:#21304d;
+      --muted:#6f7d95;
+      --border:#e8edf4;
+      --shadow:0 10px 30px rgba(27, 51, 95, .07);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI", Tahoma, Arial, sans-serif;}
+    .hidden{display:none!important}
+    .login-shell{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#e9fbfc,#f7f9fd);padding:24px;}
+    .login-card{width:min(980px,100%);background:#fff;border:1px solid var(--border);border-radius:28px;overflow:hidden;box-shadow:0 25px 60px rgba(20,40,80,.12);display:grid;grid-template-columns:1fr 1fr;}
+    .login-hero{background:linear-gradient(160deg,#0f6ea7,#12c1c8);color:#fff;padding:44px;position:relative;}
+    .login-hero::after{content:"";position:absolute;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.08);right:-60px;bottom:-70px;}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:26px;margin-bottom:22px;}
+    .brand-icon{width:52px;height:52px;border-radius:16px;background:#fff;color:#10a4b7;display:grid;place-items:center;font-weight:800;font-size:28px;}
+    .login-hero h1{font-size:34px;line-height:1.2;margin:18px 0 10px}
+    .login-hero p{line-height:1.8;opacity:.92}
+    .feature-chip{margin-top:22px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:14px 16px;font-size:14px;}
+    .login-form{padding:44px}
+    .login-form h2{margin:0 0 6px;color:var(--primary-dark)}
+    .login-form p{margin:0 0 20px;color:var(--muted)}
+    .field{margin-bottom:14px}
+    .field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+    .field input,.field select,.field textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:#fff;font:inherit;color:var(--text)}
+    .btn{border:0;border-radius:14px;padding:12px 18px;font-weight:700;cursor:pointer;background:linear-gradient(90deg,#11bfd0,#26d0a5);color:#fff;box-shadow:0 8px 18px rgba(17,191,208,.25);}
+    .btn.secondary{background:#eef6ff;color:var(--blue);box-shadow:none;}
+    .btn.outline{background:#fff;color:var(--primary-dark);border:1px solid var(--border);box-shadow:none;}
+    .app{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+    .sidebar{background:#fff;border-right:1px solid var(--border);padding:18px 16px;position:sticky;top:0;height:100vh;overflow:auto;}
+    .sidebar .brand{font-size:18px;color:var(--primary-dark);margin:6px 6px 18px;}
+    .sidebar .brand-icon{width:44px;height:44px;font-size:22px;background:#ecfdff;color:#0fa6ba;}
+    .subtitle{font-size:12px;color:var(--muted);margin-top:-10px;margin-left:62px}
+    .menu{display:flex;flex-direction:column;gap:6px;margin-top:18px;}
+    .menu button{width:100%;border:0;background:transparent;padding:12px 14px;border-radius:14px;cursor:pointer;text-align:left;color:#33405d;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600;}
+    .menu button:hover,.menu button.active{background:linear-gradient(90deg,#22c7d0,#52d6c2);color:#fff;box-shadow:0 8px 16px rgba(34,199,208,.22);}
+    .status-box{margin-top:20px;padding:14px;border-radius:14px;background:#f6f9fe;border:1px solid var(--border)}
+    .status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#31d07f;margin-right:8px}
+    .status-box p{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+    main{padding:20px 22px 30px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:18px;}
+    .page-title h1{margin:0;font-size:42px;color:#233258}
+    .page-title p{margin:6px 0 0;color:var(--muted)}
+    .right-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .pill{background:#fff;border:1px solid var(--border);border-radius:999px;padding:10px 14px;font-size:13px;color:#3b4a67;box-shadow:var(--shadow)}
+    .user-card{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);border-radius:18px;padding:10px 14px;box-shadow:var(--shadow)}
+    .user-avatar{width:44px;height:44px;border-radius:50%;background:#eef3fb;color:#6980a8;display:grid;place-items:center;font-weight:800}
+    .user-card strong{display:block;font-size:14px}
+    .user-card span{font-size:12px;color:var(--muted)}
+    .screen{display:none}.screen.active{display:block}
+    .grid{display:grid;gap:16px}
+    .cards5{grid-template-columns:repeat(5,minmax(180px,1fr))}
+    .cards4{grid-template-columns:repeat(4,minmax(180px,1fr))}
+    .layout-main{grid-template-columns:1.2fr 1.2fr .9fr}
+    .layout-bottom{grid-template-columns:1.1fr 1.2fr .9fr}
+    .two{grid-template-columns:1fr 1fr}.three{grid-template-columns:repeat(3,1fr)}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);padding:18px;}
+    .card h3{margin:0 0 14px;font-size:18px;color:#25365f}
+    .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .target{font-size:12px;color:#18b96c;font-weight:700}
+    .metric-card{display:flex;flex-direction:column;justify-content:space-between;min-height:140px;}
+    .metric-head{display:flex;align-items:center;gap:12px}
+    .metric-icon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;font-weight:800}
+    .icon-blue{background:#edf4ff;color:var(--blue)} .icon-green{background:#ecfff5;color:var(--green)} .icon-purple{background:#f4edff;color:var(--purple)} .icon-orange{background:#fff4e7;color:var(--orange)} .icon-red{background:#fff0f3;color:var(--red)}
+    .metric-title{font-size:14px;font-weight:700;color:#35466a}
+    .metric-value{font-size:42px;font-weight:800;margin:6px 0 2px}
+    .metric-sub{font-size:13px;font-weight:700}
+    .sub-blue{color:var(--blue)} .sub-green{color:var(--green)} .sub-purple{color:var(--purple)} .sub-orange{color:var(--orange)} .sub-red{color:var(--red)}
+    .sparkline{width:100%;height:44px;margin-top:6px}
+    .sparkline polyline{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+    .line-blue{stroke:var(--blue)} .line-green{stroke:var(--green)} .line-purple{stroke:var(--purple)} .line-orange{stroke:var(--orange)} .line-red{stroke:var(--red)}
+    .gauge-wrap{display:flex;align-items:center;justify-content:center;min-height:215px;position:relative;}
+    .gauge-center{position:absolute;text-align:center;top:50%;left:50%;transform:translate(-50%,-20%);}
+    .gauge-center .big{font-size:42px;font-weight:800;color:#22325a}.gauge-center .small{font-size:13px;color:var(--muted)}
+    .legend-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:8px}.status-line{margin-top:8px;font-size:13px;color:#16a34a;font-weight:700;display:flex;align-items:center;gap:6px}
+    .chart-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:8px}
+    .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px}
+    .chart-svg{width:100%;height:220px;background:linear-gradient(180deg,#fff,#fbfcff);border-radius:14px}
+    .axis-text{font-size:11px;fill:#7e8ca4}.grid-line{stroke:#e8eef6;stroke-width:1}.trend-line{fill:none;stroke-width:3;stroke-linecap:round}
+    .donut-wrap{display:flex;align-items:center;gap:16px;justify-content:center;flex-wrap:wrap}.donut-center{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:13px;color:var(--muted)} .donut-center strong{display:block;font-size:34px;color:#22325a}.donut-box{position:relative;width:230px;height:230px}.sector-list{min-width:180px}.sector-item{display:flex;align-items:center;justify-content:space-between;margin:10px 0;font-size:13px}.sector-left{display:flex;align-items:center;gap:8px}.sector-color{width:10px;height:10px;border-radius:50%}
+    .alert-list{display:grid;gap:12px}.alert-item{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:13px;padding:10px 0;border-bottom:1px solid var(--border)}.alert-item:last-child{border-bottom:0}.time{color:#8a97ab;font-size:12px}.alert-dot{width:10px;height:10px;border-radius:50%}.a-orange{background:#f59e0b}.a-yellow{background:#fbbf24}.a-blue{background:#60a5fa}.a-red{background:#fb7185}
+    .mini-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.mini-box{border-radius:16px;padding:16px;background:#fbfcff;border:1px solid var(--border);text-align:center}.mini-box .label{font-size:12px;color:var(--muted);margin-bottom:6px}.mini-box .value{font-size:30px;font-weight:800;color:#22325a}.mini-box small{color:#95a1b5}.icon-soft{width:40px;height:40px;border-radius:12px;margin:0 auto 8px;display:grid;place-items:center;font-size:18px}
+    table{width:100%;border-collapse:collapse;font-size:13px} th,td{padding:12px 10px;border-bottom:1px solid var(--border);text-align:left} th{background:#f7f9fd;color:#2d4269} tr:last-child td{border-bottom:0}
+    .badge{display:inline-block;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700}.success{background:#e8fbef;color:#1ca95b}.warning{background:#fff5dd;color:#be7b09}.danger{background:#ffe9ee;color:#e14f70}.info{background:#eef4ff;color:#3e7bf3}.neutral{background:#f1f5f9;color:#55657c}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.full{grid-column:1/-1} textarea{min-height:100px;resize:vertical}.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    @media (max-width:1200px){.cards5{grid-template-columns:repeat(2,1fr)}.layout-main,.layout-bottom,.two,.three,.mini-stats,.form-grid{grid-template-columns:1fr}}
+    @media (max-width:980px){.app{grid-template-columns:1fr}.sidebar{position:relative;height:auto}.login-card{grid-template-columns:1fr}.page-title h1{font-size:32px}.topbar{flex-direction:column;align-items:flex-start}}
+  </style>
+</head>
+<body>
+<section id="loginScreen" class="login-shell">
+  <div class="login-card">
+    <div class="login-hero">
+      <div class="brand"><div class="brand-icon">Q</div>Qowa</div>
+      <div style="font-size:15px;font-weight:600;opacity:.9">Digital Workforce Platform</div>
+      <h1>Interactive Prototype</h1>
+      <p>An HTML proof-of-concept for workforce governance, smart scheduling, compliance validation, contractor readiness, and KPI monitoring across Arriving, Departure, Arafat, and Mina.</p>
+      <div class="feature-chip">Prototype includes Executive, Service Center, Workforce, Compliance, and Reporting views.</div>
+    </div>
+    <div class="login-form">
+      <h2>Sign in</h2>
+      <p>Choose any role to explore the prototype.</p>
+      <div class="field"><label>Username</label><input id="username" value="waeel.andargiri"></div>
+      <div class="field"><label>Password</label><input type="password" value="qowa-demo"></div>
+      <div class="field"><label>Role</label><select id="role">
+          <option>Admin</option>
+          <option>Operations Manager</option>
+          <option>Service Center Coordinator</option>
+          <option>Workforce Coordinator</option>
+          <option>Contractor Manager</option>
+          <option>Scheduler</option>
+          <option>Field Supervisor</option>
+          <option>Quality & Compliance Officer</option>
+        </select></div>
+      <button class="btn" style="width:100%;margin-top:8px" onclick="login()">Enter Prototype</button>
+    </div>
+  </div>
+</section>
+<div id="appScreen" class="app hidden">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-icon">Q</div>Qowa</div>
+    <div class="subtitle">Digital Workforce Platform</div>
+    <div class="menu">
+      <button class="active" onclick="showScreen('dashboard', this)">📊 Dashboard</button>
+      <button onclick="showScreen('serviceCenter', this)">🏢 Service Center</button>
+      <button onclick="showScreen('requests', this)">👥 Workforce</button>
+      <button onclick="showScreen('scheduling', this)">🗓️ Scheduling</button>
+      <button onclick="showScreen('scheduleMaintenance', this)">🛠️ Schedule Maintenance</button>
+      <button onclick="showScreen('compliance', this)">☑️ Compliance</button>
+      <button onclick="showScreen('contractors', this)">🧾 Contractors</button>
+      <button onclick="showScreen('contractorQualification', this)">🏢 Company Qualification</button>
+      <button onclick="showScreen('training', this)">🎓 Training</button>
+      <button onclick="showScreen('field', this)">🕘 Attendance</button>
+      <button onclick="showScreen('incidents', this)">⚠️ Incidents</button>
+      <button onclick="showScreen('reports', this)">📈 Reports</button>
+      <button onclick="showScreen('admin', this)">⚙️ Settings</button>
+    </div>
+    <div class="status-box"><div style="font-weight:700;color:#314463"><span class="status-dot"></span>System Status</div><p>Online<br>Last Updated<br>09 May 2026 - 10:30 AM<br><br><strong>Role-Based View</strong><br>Roles aligned with the workforce process flow.</p></div>
+  </aside>
+  <main>
+    <div class="topbar">
+      <div class="page-title"><h1 id="pageTitle">KPI Dashboard</h1><p id="pageSubtitle">Real-time performance overview</p></div>
+      <div class="right-tools"><div class="pill">🗓️ Hajj Season 1446H / 2025</div><div class="pill">📅 Last 7 Days</div><div class="pill">⚗ Filter</div><button class="btn outline" onclick="signOut()">Sign out</button><div class="user-card"><div class="user-avatar">WA</div><div><strong id="userName">Operations Manager</strong><span id="userRole">SANA</span></div></div></div>
+    </div>
+    <section id="dashboard" class="screen active">
+      <div class="grid cards5">
+        <div class="card metric-card"><div class="metric-head"><div class="metric-icon icon-blue">👥</div><div class="metric-title">Workforce Productivity</div></div><div><div class="metric-value">135%</div><div class="metric-sub sub-blue">↑ 35% vs baseline</div></div><svg class="sparkline" viewBox="0 0 160 44"><polyline class="line-blue" points="8,36 30,32 54,24 74,28 100,18 124,10 152,16"></polyline></svg></div>
+        <div class="card metric-card"><div class="metric-head"><div class="metric-icon icon-green">🟢</div><div class="metric-title">Attendance & Discipline Rate</div></div><div><div class="metric-value">97%</div><div class="metric-sub sub-green">↑ 22% vs baseline</div></div><svg class="sparkline" viewBox="0 0 160 44"><polyline class="line-green" points="8,33 28,30 52,22 78,24 102,16 130,8 152,10"></polyline></svg></div>
+        <div class="card metric-card"><div class="metric-head"><div class="metric-icon icon-purple">🛡️</div><div class="metric-title">Operational Compliance Rate</div></div><div><div class="metric-value">94%</div><div class="metric-sub sub-purple">↑ 24% vs baseline</div></div><svg class="sparkline" viewBox="0 0 160 44"><polyline class="line-purple" points="8,35 30,30 54,25 78,18 102,22 126,12 152,8"></polyline></svg></div>
+        <div class="card metric-card"><div class="metric-head"><div class="metric-icon icon-orange">🎓</div><div class="metric-title">Training Readiness</div></div><div><div class="metric-value">88%</div><div class="metric-sub sub-orange">↑ 36% vs baseline</div></div><svg class="sparkline" viewBox="0 0 160 44"><polyline class="line-orange" points="8,38 28,34 50,28 76,20 102,24 128,12 152,6"></polyline></svg></div>
+        <div class="card metric-card"><div class="metric-head"><div class="metric-icon icon-red">📋</div><div class="metric-title">Contractor Readiness Score</div></div><div><div class="metric-value">90%</div><div class="metric-sub sub-red">↑ 38% vs baseline</div></div><svg class="sparkline" viewBox="0 0 160 44"><polyline class="line-red" points="8,34 32,28 54,24 82,15 106,18 130,10 152,2"></polyline></svg></div>
+      </div>
+      <div style="height:16px"></div>
+      <div class="grid layout-main">
+        <div class="card"><div class="card-header"><h3>Scheduling Accuracy</h3><div class="target">Target 95%</div></div><div class="gauge-wrap"><svg width="260" height="150" viewBox="0 0 260 150"><path d="M30 130 A100 100 0 0 1 230 130" stroke="#e8eef6" stroke-width="22" fill="none" stroke-linecap="round"/><path d="M30 130 A100 100 0 0 1 220 100" stroke="#21c7ca" stroke-width="22" fill="none" stroke-linecap="round"/></svg><div class="gauge-center"><div class="big">95%</div><div class="small">Accuracy</div></div></div><div class="legend-row"><span>0%</span><span>100%</span></div><div class="status-line">✔ Target Achieved</div></div>
+        <div class="card"><h3>KPI Trend (Last 7 Days)</h3><div class="chart-legend"><span><span class="dot" style="background:var(--blue)"></span>Productivity</span><span><span class="dot" style="background:var(--green)"></span>Attendance</span><span><span class="dot" style="background:var(--purple)"></span>Compliance</span><span><span class="dot" style="background:var(--orange)"></span>Training Readiness</span></div><svg class="chart-svg" viewBox="0 0 460 220"><line class="grid-line" x1="40" y1="20" x2="40" y2="180"/><line class="grid-line" x1="40" y1="180" x2="430" y2="180"/><line class="grid-line" x1="40" y1="145" x2="430" y2="145"/><line class="grid-line" x1="40" y1="110" x2="430" y2="110"/><line class="grid-line" x1="40" y1="75" x2="430" y2="75"/><line class="grid-line" x1="40" y1="40" x2="430" y2="40"/><text class="axis-text" x="8" y="184">60%</text><text class="axis-text" x="8" y="149">70%</text><text class="axis-text" x="8" y="114">80%</text><text class="axis-text" x="8" y="79">90%</text><text class="axis-text" x="4" y="44">100%</text><path class="trend-line" stroke="var(--blue)" d="M55 98 L105 70 L155 72 L205 52 L255 62 L305 48 L355 36"></path><path class="trend-line" stroke="var(--green)" d="M55 108 L105 92 L155 88 L205 72 L255 80 L305 72 L355 70"></path><path class="trend-line" stroke="var(--purple)" d="M55 118 L105 105 L155 100 L205 92 L255 102 L305 92 L355 86"></path><path class="trend-line" stroke="var(--orange)" d="M55 126 L105 132 L155 136 L205 122 L255 130 L305 122 L355 122"></path><text class="axis-text" x="50" y="202">03 May</text><text class="axis-text" x="100" y="202">04 May</text><text class="axis-text" x="150" y="202">05 May</text><text class="axis-text" x="200" y="202">06 May</text><text class="axis-text" x="250" y="202">07 May</text><text class="axis-text" x="300" y="202">08 May</text><text class="axis-text" x="350" y="202">09 May</text><rect x="372" y="26" rx="10" ry="10" width="34" height="18" fill="var(--blue)"></rect><text x="379" y="39" fill="#fff" font-size="11">135%</text><rect x="372" y="60" rx="10" ry="10" width="32" height="18" fill="var(--green)"></rect><text x="381" y="73" fill="#fff" font-size="11">97%</text><rect x="372" y="76" rx="10" ry="10" width="32" height="18" fill="var(--purple)"></rect><text x="381" y="89" fill="#fff" font-size="11">94%</text><rect x="372" y="112" rx="10" ry="10" width="32" height="18" fill="var(--orange)"></rect><text x="381" y="125" fill="#fff" font-size="11">88%</text></svg></div>
+        <div class="card"><h3>Workforce by Sector</h3><div class="donut-wrap"><div class="donut-box"><svg width="230" height="230" viewBox="0 0 230 230"><circle cx="115" cy="115" r="70" stroke="#e9eef7" stroke-width="28" fill="none"/><circle cx="115" cy="115" r="70" stroke="#3478f6" stroke-width="28" fill="none" stroke-dasharray="120 440" stroke-linecap="round" transform="rotate(-90 115 115)"/><circle cx="115" cy="115" r="70" stroke="#17c2a9" stroke-width="28" fill="none" stroke-dasharray="105 455" stroke-linecap="round" transform="rotate(8 115 115)"/><circle cx="115" cy="115" r="70" stroke="#8b5cf6" stroke-width="28" fill="none" stroke-dasharray="109 451" stroke-linecap="round" transform="rotate(100 115 115)"/><circle cx="115" cy="115" r="70" stroke="#f59e0b" stroke-width="28" fill="none" stroke-dasharray="106 454" stroke-linecap="round" transform="rotate(195 115 115)"/></svg><div class="donut-center"><div>Total</div><strong>12,548</strong><div>Workers</div></div></div><div class="sector-list"><div class="sector-item"><div class="sector-left"><span class="sector-color" style="background:#3478f6"></span>Arriving</div><strong>3,420 (27%)</strong></div><div class="sector-item"><div class="sector-left"><span class="sector-color" style="background:#17c2a9"></span>Departure</div><strong>2,980 (24%)</strong></div><div class="sector-item"><div class="sector-left"><span class="sector-color" style="background:#8b5cf6"></span>Arafat</div><strong>3,050 (24%)</strong></div><div class="sector-item"><div class="sector-left"><span class="sector-color" style="background:#f59e0b"></span>Mina</div><strong>3,098 (25%)</strong></div></div></div></div>
+      </div>
+      <div style="height:16px"></div>
+      <div class="grid layout-bottom">
+        <div class="card"><h3>Incident Resolution Time</h3><div style="display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:end"><div style="text-align:center"><div class="metric-icon icon-green" style="margin:0 auto 10px">⏱</div><div style="font-size:38px;font-weight:800;color:#22325a">50%</div><div style="font-size:13px;color:var(--muted)">Reduction</div></div><svg class="chart-svg" viewBox="0 0 320 170" style="height:170px"><line class="grid-line" x1="20" y1="140" x2="300" y2="140"/><rect x="40" y="42" width="24" height="98" rx="8" fill="#52d3c5"></rect><rect x="90" y="58" width="24" height="82" rx="8" fill="#64d5c0"></rect><rect x="140" y="64" width="24" height="76" rx="8" fill="#77d9b8"></rect><rect x="190" y="78" width="24" height="62" rx="8" fill="#88dcaf"></rect><rect x="240" y="98" width="24" height="42" rx="8" fill="#9ae0a6"></rect><polyline points="52,36 102,52 152,60 202,74 252,92" fill="none" stroke="#45b971" stroke-width="3"></polyline><circle cx="52" cy="36" r="4" fill="#45b971"></circle><circle cx="102" cy="52" r="4" fill="#45b971"></circle><circle cx="152" cy="60" r="4" fill="#45b971"></circle><circle cx="202" cy="74" r="4" fill="#45b971"></circle><circle cx="252" cy="92" r="4" fill="#45b971"></circle><text class="axis-text" x="38" y="160">Nov</text><text class="axis-text" x="88" y="160">Dec</text><text class="axis-text" x="138" y="160">Jan</text><text class="axis-text" x="188" y="160">Feb</text><text class="axis-text" x="238" y="160">Mar</text></svg></div></div>
+        <div class="card"><h3>Compliance Status Overview</h3><div class="mini-stats"><div class="mini-box"><div class="icon-soft" style="background:#ebfff4;color:#1caf62">📄</div><div class="label">Documents Verified</div><div class="value">11,230</div></div><div class="mini-box"><div class="icon-soft" style="background:#fff7e8;color:#d88913">⌛</div><div class="label">Pending Approvals</div><div class="value">1,318</div></div><div class="mini-box"><div class="icon-soft" style="background:#fff1f4;color:#f2647f">⚠</div><div class="label">Expiring Soon (&lt; 7 days)</div><div class="value">246</div></div><div class="mini-box"><div class="icon-soft" style="background:#fff0f3;color:#df466b">🛡</div><div class="label">Non-Compliant Cases</div><div class="value">133</div></div></div></div>
+        <div class="card"><div class="card-header"><h3>Recent Alerts</h3><div class="target" style="color:#3478f6">View All</div></div><div class="alert-list"><div class="alert-item"><span class="alert-dot a-orange"></span><div>Contractor documents expiring soon</div><div class="time">10:15 AM</div></div><div class="alert-item"><span class="alert-dot a-yellow"></span><div>Low attendance in Departure sector</div><div class="time">09:48 AM</div></div><div class="alert-item"><span class="alert-dot a-orange"></span><div>Training completion below target</div><div class="time">09:30 AM</div></div><div class="alert-item"><span class="alert-dot a-blue"></span><div>Maintenance scheduled on 12 May</div><div class="time">08:22 AM</div></div></div></div>
+      </div>
+    </section>
+    <section id="serviceCenter" class="screen"><div class="grid cards4"><div class="card metric-card"><div class="metric-head"><div class="metric-icon icon-blue">📥</div><div class="metric-title">My Requests</div></div><div><div class="metric-value">14</div><div class="metric-sub sub-blue">Current season</div></div></div><div class="card metric-card"><div class="metric-head"><div class="metric-icon icon-green">✔</div><div class="metric-title">Approved</div></div><div><div class="metric-value">8</div><div class="metric-sub sub-green">Ready for deployment</div></div></div><div class="card metric-card"><div class="metric-head"><div class="metric-icon icon-orange">⏳</div><div class="metric-title">Under Review</div></div><div><div class="metric-value">4</div><div class="metric-sub sub-orange">Pending validation</div></div></div><div class="card metric-card"><div class="metric-head"><div class="metric-icon icon-red">↺</div><div class="metric-title">Returned</div></div><div><div class="metric-value">2</div><div class="metric-sub sub-red">Need correction</div></div></div></div><div style="height:16px"></div><div class="grid two"><div class="card"><h3>Arrival / Departure Workforce Request</h3><p style="color:var(--muted);margin-top:-4px">Service Centers can request workforce by date, hour, and quantity for Arriving and Departure only.</p><div class="form-grid"><div class="field"><label>Service Center No.</label><input value="SC-05"></div><div class="field"><label>Request Type</label><select><option>Additional Workforce</option><option>Replacement Workforce</option><option>Emergency Support</option><option>Supervisor Support</option><option>Movement Support</option></select></div><div class="field"><label>Operational Sector</label><select><option>Arriving</option><option>Departure</option></select></div><div class="field"><label>Required Workers</label><input type="number" value="25"></div><div class="field"><label>Calendar Date</label><input type="date"></div><div class="field"><label>Required Hour</label><input type="time" value="08:00"></div><div class="field"><label>Duration</label><select><option>1 hour</option><option>2 hours</option><option>3 hours</option><option>4 hours</option><option>Full shift</option></select></div><div class="field"><label>Priority</label><select><option>Normal</option><option>High</option><option>Emergency</option></select></div><div class="field full"><label>Request Justification</label><textarea>Additional workforce is required during the selected arrival/departure time window.</textarea></div></div><div class="btn-row"><button class="btn" onclick="demoAlert('Arrival/Departure workforce request submitted successfully.')">Submit Request</button><button class="btn secondary">Save Draft</button><button class="btn outline">Attach File</button></div></div><div class="card"><h3>My Request Status</h3><table><thead><tr><th>Request ID</th><th>Type</th><th>Sector</th><th>Time</th><th>Status</th></tr></thead><tbody><tr><td>SC-REQ-2048</td><td>Additional Workforce</td><td>Arriving</td><td>08:00</td><td><span class="badge warning">Under Review</span></td></tr><tr><td>SC-REQ-2044</td><td>Replacement Workforce</td><td>Departure</td><td>14:00</td><td><span class="badge success">Approved</span></td></tr><tr><td>SC-REQ-2039</td><td>Emergency Support</td><td>Departure</td><td>19:00</td><td><span class="badge info">Scheduled</span></td></tr><tr><td>SC-REQ-2031</td><td>Supervisor Support</td><td>Arriving</td><td>10:00</td><td><span class="badge danger">Returned</span></td></tr></tbody></table><div class="mini-box" style="margin-top:14px;text-align:left"><div class="label">Access Rule</div><small>Service Center users can request workforce only for Arriving and Departure. Mina and Arafat allocations are maintained by the coordinator.</small></div></div></div><div style="height:16px"></div><div class="card"><h3>Request Calendar View</h3><table><thead><tr><th>Date</th><th>08:00</th><th>10:00</th><th>14:00</th><th>19:00</th></tr></thead><tbody><tr><td>10 May</td><td><span class="badge warning">25 workers</span></td><td><span class="badge danger">Returned</span></td><td>-</td><td>-</td></tr><tr><td>11 May</td><td>-</td><td>-</td><td><span class="badge success">18 workers</span></td><td><span class="badge info">12 workers</span></td></tr><tr><td>12 May</td><td><span class="badge neutral">Draft</span></td><td>-</td><td>-</td><td>-</td></tr></tbody></table></div></section>
+    <section id="requests" class="screen"><div class="grid two"><div class="card"><h3>Workforce Requests</h3><table><thead><tr><th>ID</th><th>Sector</th><th>Required</th><th>Priority</th><th>Status</th></tr></thead><tbody><tr><td>REQ-1042</td><td>Arafat</td><td>180</td><td>High</td><td><span class="badge warning">Validation</span></td></tr><tr><td>REQ-1041</td><td>Mina</td><td>90</td><td>Medium</td><td><span class="badge info">Scheduled</span></td></tr><tr><td>REQ-1039</td><td>Arriving</td><td>75</td><td>High</td><td><span class="badge success">Approved</span></td></tr></tbody></table></div><div class="card"><h3>Request Summary</h3><div class="mini-stats" style="grid-template-columns:repeat(2,1fr)"><div class="mini-box"><div class="label">Open Requests</div><div class="value">32</div></div><div class="mini-box"><div class="label">Approved Today</div><div class="value">9</div></div></div></div></div></section>
+    <section id="scheduling" class="screen"><div class="card"><h3>Smart Scheduling for Workforce</h3><table><thead><tr><th>Sector</th><th>Demand</th><th>Allocated</th><th>Supervisor Ratio</th><th>Recommendation</th></tr></thead><tbody><tr><td>Arriving</td><td>600</td><td>620</td><td>1:12</td><td><span class="badge success">Approve</span></td></tr><tr><td>Departure</td><td>520</td><td>540</td><td>1:13</td><td><span class="badge success">Approve</span></td></tr><tr><td>Arafat</td><td>1,100</td><td>1,050</td><td>1:16</td><td><span class="badge warning">Adjust</span></td></tr><tr><td>Mina</td><td>860</td><td>890</td><td>1:12</td><td><span class="badge info">Review</span></td></tr></tbody></table><div class="btn-row"><button class="btn" onclick="demoAlert('Suggested schedule approved.')">Approve Schedule</button><button class="btn outline">Manual Override</button></div></div></section>
+    <section id="scheduleMaintenance" class="screen"><div class="grid cards4"><div class="card metric-card"><div class="metric-head"><div class="metric-icon icon-blue">🕘</div><div class="metric-title">Hourly Slots</div></div><div><div class="metric-value">32</div><div class="metric-sub sub-blue">Arriving / Departure</div></div></div><div class="card metric-card"><div class="metric-head"><div class="metric-icon icon-purple">🏕️</div><div class="metric-title">Holy Sites Centers</div></div><div><div class="metric-value">18</div><div class="metric-sub sub-purple">Mina / Arafat</div></div></div><div class="card metric-card"><div class="metric-head"><div class="metric-icon icon-green">👥</div><div class="metric-title">Planned Workers</div></div><div><div class="metric-value">1,420</div><div class="metric-sub sub-green">By coordinator</div></div></div><div class="card metric-card"><div class="metric-head"><div class="metric-icon icon-orange">⚠</div><div class="metric-title">Needs Review</div></div><div><div class="metric-value">5</div><div class="metric-sub sub-orange">Allocation gaps</div></div></div></div><div style="height:16px"></div><div class="grid two"><div class="card"><h3>Arriving / Departure Hourly Schedule</h3><p style="color:var(--muted);margin-top:-4px">Coordinator defines workforce by service center, date, hour, and number of workers.</p><div class="form-grid"><div class="field"><label>Service Center No.</label><input value="SC-05"></div><div class="field"><label>Sector</label><select><option>Arriving</option><option>Departure</option></select></div><div class="field"><label>Calendar Date</label><input type="date"></div><div class="field"><label>Start Hour</label><input type="time" value="08:00"></div><div class="field"><label>End Hour</label><input type="time" value="12:00"></div><div class="field"><label>Workers Required</label><input type="number" value="40"></div><div class="field"><label>Supervisors Required</label><input type="number" value="4"></div><div class="field"><label>Status</label><select><option>Draft</option><option>Approved</option><option>Needs Review</option></select></div></div><div class="btn-row"><button class="btn" onclick="demoAlert('Hourly schedule saved by coordinator.')">Save Schedule</button><button class="btn secondary">Add Another Slot</button></div></div><div class="card"><h3>Mina / Arafat Allocation Calculator</h3><p style="color:var(--muted);margin-top:-4px">Coordinator enters pilgrim count per camp/center and system suggests suitable workforce.</p><div class="form-grid"><div class="field"><label>Holy Site</label><select id="holySiteSelect"><option>Mina</option><option>Arafat</option></select></div><div class="field"><label>Service Center No.</label><input id="holyCenter" value="SC-18"></div><div class="field"><label>Camp / Maktab No.</label><input id="campNo" value="Camp 12"></div><div class="field"><label>Pilgrims in Camp</label><input id="pilgrimCount" type="number" value="2500" oninput="calculateHolyWorkers()"></div><div class="field"><label>Suggested Workers</label><input id="suggestedWorkers" value="125" readonly></div><div class="field"><label>Suggested Supervisors</label><input id="suggestedSupervisors" value="11" readonly></div><div class="field full"><label>Coordinator Notes</label><textarea>Suggested ratio: 1 worker per 20 pilgrims and 1 supervisor per 12 workers. Coordinator may adjust based on field conditions.</textarea></div></div><div class="btn-row"><button class="btn" onclick="demoAlert('Mina/Arafat allocation saved.')">Save Holy Site Allocation</button><button class="btn outline" onclick="calculateHolyWorkers()">Recalculate</button></div></div></div><div style="height:16px"></div><div class="grid two"><div class="card"><h3>Hourly Schedule Preview</h3><table><thead><tr><th>Center</th><th>Sector</th><th>Date</th><th>Time</th><th>Workers</th><th>Supervisors</th></tr></thead><tbody><tr><td>SC-05</td><td>Arriving</td><td>10 May</td><td>08:00–12:00</td><td>40</td><td>4</td></tr><tr><td>SC-24</td><td>Departure</td><td>11 May</td><td>14:00–18:00</td><td>55</td><td>5</td></tr><tr><td>SC-08</td><td>Arriving</td><td>12 May</td><td>19:00–22:00</td><td>30</td><td>3</td></tr></tbody></table></div><div class="card"><h3>Mina / Arafat Allocation Preview</h3><table><thead><tr><th>Center</th><th>Site</th><th>Camp</th><th>Pilgrims</th><th>Workers</th><th>Status</th></tr></thead><tbody><tr><td>SC-18</td><td>Mina</td><td>Camp 12</td><td>2,500</td><td>125</td><td><span class="badge success">Suitable</span></td></tr><tr><td>SC-12</td><td>Arafat</td><td>Camp 07</td><td>3,100</td><td>155</td><td><span class="badge warning">Review</span></td></tr><tr><td>SC-21</td><td>Mina</td><td>Camp 19</td><td>1,800</td><td>90</td><td><span class="badge success">Suitable</span></td></tr></tbody></table></div></div></section><section id="compliance" class="screen"><div class="grid two"><div class="card"><h3>Compliance Validation</h3><table><thead><tr><th>Validation Item</th><th>Type</th><th>Result</th></tr></thead><tbody><tr><td>Worker-to-service ratio</td><td>Quantitative</td><td><span class="badge success">Passed</span></td></tr><tr><td>Supervisor-to-worker ratio</td><td>Quantitative</td><td><span class="badge warning">Needs review</span></td></tr><tr><td>Training completion</td><td>Qualitative</td><td><span class="badge success">Passed</span></td></tr><tr><td>Contractor readiness</td><td>Qualitative</td><td><span class="badge success">Passed</span></td></tr></tbody></table></div><div class="card"><h3>Compliance Summary</h3><div class="mini-box"><div class="label">Current Compliance Rate</div><div class="value">94%</div><small>Based on internal benchmark data</small></div></div></div></section>
+    <section id="contractors" class="screen"><div class="card"><h3>Contractor Readiness Register</h3><table><thead><tr><th>Contractor</th><th>Training</th><th>Attendance</th><th>Compliance</th><th>Score</th><th>Status</th></tr></thead><tbody><tr><td>Al-Masar Workforce</td><td>Complete</td><td>97%</td><td>94%</td><td>95</td><td><span class="badge success">Qualified</span></td></tr><tr><td>Al-Noor Services</td><td>Complete</td><td>91%</td><td>88%</td><td>89</td><td><span class="badge info">Qualified</span></td></tr><tr><td>Field Support Co.</td><td>Pending</td><td>86%</td><td>79%</td><td>78</td><td><span class="badge warning">Conditional</span></td></tr></tbody></table></div></section>
+    
+    <section id="contractorQualification" class="screen">
+      <div class="grid cards4">
+        <div class="card metric-card">
+          <div class="metric-head"><div class="metric-icon icon-green">✅</div><div class="metric-title">Qualified Companies</div></div>
+          <div><div class="metric-value">18</div><div class="metric-sub sub-green">Approved for operation</div></div>
+        </div>
+        <div class="card metric-card">
+          <div class="metric-head"><div class="metric-icon icon-orange">⏳</div><div class="metric-title">Pending Review</div></div>
+          <div><div class="metric-value">6</div><div class="metric-sub sub-orange">Documents / training</div></div>
+        </div>
+        <div class="card metric-card">
+          <div class="metric-head"><div class="metric-icon icon-red">⚠</div><div class="metric-title">Expired Certificates</div></div>
+          <div><div class="metric-value">3</div><div class="metric-sub sub-red">Need renewal</div></div>
+        </div>
+        <div class="card metric-card">
+          <div class="metric-head"><div class="metric-icon icon-blue">🎓</div><div class="metric-title">Training Completion</div></div>
+          <div><div class="metric-value">88%</div><div class="metric-sub sub-blue">Company workforce</div></div>
+        </div>
+      </div>
+
+      <div style="height:16px"></div>
+
+      <div class="grid two">
+        <div class="card">
+          <h3>Workforce Company Qualification Form</h3>
+          <p style="color:var(--muted);margin-top:-4px">
+            Contractor Manager validates the workforce company before allowing it to participate in scheduling and deployment.
+          </p>
+
+          <div class="form-grid">
+            <div class="field"><label>Company Name</label><input value="Al-Masar Workforce Services"></div>
+            <div class="field"><label>Commercial Registration No.</label><input value="4030XXXXXX"></div>
+            <div class="field"><label>Company Type</label><select><option>Workforce Provider</option><option>Security Guards Provider</option><option>Cleaning Workforce Provider</option><option>Catering Support Provider</option><option>Field Support Provider</option></select></div>
+            <div class="field"><label>Qualification Status</label><select><option>Under Review</option><option>Qualified</option><option>Conditionally Qualified</option><option>Rejected</option></select></div>
+            <div class="field"><label>Responsible Person</label><input value="Contractor Representative"></div>
+            <div class="field"><label>Contact Number</label><input value="+966 5X XXX XXXX"></div>
+            <div class="field full"><label>Qualification Notes</label><textarea>Company documents, workforce licenses, training readiness, and compliance certificates must be verified before operational approval.</textarea></div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn" onclick="demoAlert('Workforce company qualification record saved.')">Save Qualification</button>
+            <button class="btn secondary">Upload Documents</button>
+            <button class="btn outline">Send Missing Requirements</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Qualification Score</h3>
+          <div class="gauge-wrap" style="min-height:190px">
+            <svg width="250" height="140" viewBox="0 0 250 140">
+              <path d="M30 120 A95 95 0 0 1 220 120" stroke="#e8eef6" stroke-width="20" fill="none" stroke-linecap="round"/>
+              <path d="M30 120 A95 95 0 0 1 198 68" stroke="#25c685" stroke-width="20" fill="none" stroke-linecap="round"/>
+            </svg>
+            <div class="gauge-center">
+              <div class="big">86%</div>
+              <div class="small">Qualification Readiness</div>
+            </div>
+          </div>
+          <div class="mini-box" style="text-align:left;margin-top:10px">
+            <div class="label">Decision Rule</div>
+            <small>
+              Companies above 85% can be qualified. Companies between 70% and 84% require corrective action. Companies below 70% should not be activated for deployment.
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <div style="height:16px"></div>
+
+      <div class="card">
+        <h3>Required Certificates & Compliance Documents</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Certificate / Document</th>
+              <th>Purpose</th>
+              <th>Required Status</th>
+              <th>Validity Check</th>
+              <th>Current Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Commercial Registration (CR)</td><td>Verify legal business registration</td><td>Mandatory</td><td>Active / not expired</td><td><span class="badge success">Valid</span></td></tr>
+            <tr><td>2</td><td>Administrative Control / ضبط إداري Certificate</td><td>Confirm operational and administrative eligibility</td><td>Mandatory</td><td>Approved certificate</td><td><span class="badge success">Valid</span></td></tr>
+            <tr><td>3</td><td>Ajeer Workforce Permit</td><td>Validate legal workforce deployment</td><td>Mandatory</td><td>Active permits for workers</td><td><span class="badge warning">Partial</span></td></tr>
+            <tr><td>4</td><td>Ministry of Human Resources Compliance</td><td>Verify labor compliance and workforce status</td><td>Mandatory</td><td>Compliant record</td><td><span class="badge success">Valid</span></td></tr>
+            <tr><td>5</td><td>Municipality / Balady License</td><td>Verify operational activity license where applicable</td><td>Mandatory</td><td>Active license</td><td><span class="badge success">Valid</span></td></tr>
+            <tr><td>6</td><td>Zakat, Tax and Customs Certificate</td><td>Confirm financial and tax compliance</td><td>Mandatory</td><td>Valid certificate</td><td><span class="badge warning">Expiring Soon</span></td></tr>
+            <tr><td>7</td><td>GOSI Certificate</td><td>Verify social insurance registration</td><td>Mandatory</td><td>Active record</td><td><span class="badge success">Valid</span></td></tr>
+            <tr><td>8</td><td>Saudization / Nitaqat Status</td><td>Confirm national labor compliance</td><td>Mandatory</td><td>Acceptable range</td><td><span class="badge success">Valid</span></td></tr>
+            <tr><td>9</td><td>Chamber of Commerce Certificate</td><td>Validate company membership and authorization</td><td>Required</td><td>Active membership</td><td><span class="badge success">Valid</span></td></tr>
+            <tr><td>10</td><td>Authorized Signatory Letter</td><td>Confirm who can sign operational commitments</td><td>Required</td><td>Approved signatory</td><td><span class="badge info">Uploaded</span></td></tr>
+            <tr><td>11</td><td>Workforce ID / Iqama Records</td><td>Verify worker identity and eligibility</td><td>Mandatory</td><td>Valid IDs</td><td><span class="badge warning">Needs Update</span></td></tr>
+            <tr><td>12</td><td>Health & Safety Commitment</td><td>Confirm safety readiness for field operations</td><td>Mandatory</td><td>Signed commitment</td><td><span class="badge success">Valid</span></td></tr>
+            <tr><td>13</td><td>Insurance Certificate</td><td>Cover operational and workforce-related risks</td><td>Required</td><td>Active coverage</td><td><span class="badge success">Valid</span></td></tr>
+            <tr><td>14</td><td>Previous Performance Record</td><td>Assess history of reliability and discipline</td><td>Required</td><td>Reviewed score</td><td><span class="badge info">Reviewed</span></td></tr>
+            <tr><td>15</td><td>Hajj Operational Commitment Form</td><td>Confirm acceptance of SANA operational rules</td><td>Mandatory</td><td>Signed form</td><td><span class="badge success">Valid</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="height:16px"></div>
+
+      <div class="grid two">
+        <div class="card">
+          <h3>Required Training – Trip Operations</h3>
+          <p style="color:var(--muted);margin-top:-4px">Default training package for arrival and departure trip operations. Two training sessions are required.</p>
+          <table>
+            <thead><tr><th>#</th><th>Training Program</th><th>Target Group</th><th>Duration</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Arrival Trip Workforce Handling</td><td>Trip coordinators and field workers</td><td>2 hours</td><td><span class="badge success">Completed</span></td></tr>
+              <tr><td>2</td><td>Departure Trip Workforce Handling</td><td>Trip coordinators and field workers</td><td>2 hours</td><td><span class="badge warning">Pending</span></td></tr>
+            </tbody>
+          </table>
+          <div class="mini-box" style="margin-top:12px;text-align:left">
+            <div class="label">Training Objective</div>
+            <small>Ensure workers understand arrival/departure timing, coordination rules, escalation, attendance confirmation, and service center communication.</small>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Required Training – Holy Sites Operations</h3>
+          <p style="color:var(--muted);margin-top:-4px">Default training package for Mina and Arafat site operations.</p>
+          <table>
+            <thead><tr><th>#</th><th>Training Program</th><th>Target Group</th><th>Duration</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Arafat Site Workforce Readiness</td><td>Camp workforce and supervisors</td><td>3 hours</td><td><span class="badge success">Completed</span></td></tr>
+              <tr><td>2</td><td>Mina Site Workforce Readiness</td><td>Camp workforce and supervisors</td><td>3 hours</td><td><span class="badge warning">Pending</span></td></tr>
+              <tr><td>3</td><td>Holy Sites Safety & Crowd Awareness</td><td>All field workers</td><td>1.5 hours</td><td><span class="badge info">Scheduled</span></td></tr>
+              <tr><td>4</td><td>Escalation and Incident Reporting</td><td>Supervisors and coordinators</td><td>1 hour</td><td><span class="badge success">Completed</span></td></tr>
+            </tbody>
+          </table>
+          <div class="mini-box" style="margin-top:12px;text-align:left">
+            <div class="label">Training Objective</div>
+            <small>Prepare contractor workforce for camp allocation, holy site movement rules, supervisor ratios, safety awareness, and field reporting.</small>
+          </div>
+        </div>
+      </div>
+
+      <div style="height:16px"></div>
+
+      <div class="card">
+        <h3>Company Qualification Decision Matrix</h3>
+        <table>
+          <thead><tr><th>Assessment Area</th><th>Weight</th><th>Score</th><th>Result</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td>Legal Certificates</td><td>25%</td><td>22/25</td><td><span class="badge success">Passed</span></td><td>Continue monitoring expiry dates</td></tr>
+            <tr><td>Workforce Permits & HR Compliance</td><td>25%</td><td>19/25</td><td><span class="badge warning">Partial</span></td><td>Complete Ajeer and ID updates</td></tr>
+            <tr><td>Training Completion</td><td>20%</td><td>16/20</td><td><span class="badge warning">Pending</span></td><td>Complete departure and Mina training</td></tr>
+            <tr><td>Past Performance</td><td>15%</td><td>14/15</td><td><span class="badge success">Passed</span></td><td>Maintain performance monitoring</td></tr>
+            <tr><td>Operational Commitment</td><td>15%</td><td>15/15</td><td><span class="badge success">Passed</span></td><td>Approved</td></tr>
+            <tr><td><strong>Total</strong></td><td><strong>100%</strong></td><td><strong>86%</strong></td><td><span class="badge success">Conditionally Qualified</span></td><td>Approve after pending updates</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="training" class="screen"><div class="grid cards4"><div class="card metric-card"><div class="metric-head"><div class="metric-icon icon-orange">🎓</div><div class="metric-title">Training Completion</div></div><div><div class="metric-value">88%</div><div class="metric-sub sub-orange">Overall readiness</div></div></div><div class="card metric-card"><div class="metric-head"><div class="metric-icon icon-green">👨‍🏫</div><div class="metric-title">Completed Sessions</div></div><div><div class="metric-value">124</div><div class="metric-sub sub-green">Current season</div></div></div><div class="card metric-card"><div class="metric-head"><div class="metric-icon icon-blue">🧑‍🤝‍🧑</div><div class="metric-title">Trainees</div></div><div><div class="metric-value">2,460</div><div class="metric-sub sub-blue">Field workforce</div></div></div><div class="card metric-card"><div class="metric-head"><div class="metric-icon icon-purple">📚</div><div class="metric-title">Pending</div></div><div><div class="metric-value">246</div><div class="metric-sub sub-purple">Need follow-up</div></div></div></div></section>
+    <section id="field" class="screen"><div class="card"><h3>Attendance Monitoring</h3><table><thead><tr><th>Location</th><th>Attendance</th><th>Incidents</th><th>Supervisor</th><th>Status</th></tr></thead><tbody><tr><td>Arriving Zone A</td><td>98%</td><td>1</td><td>Assigned</td><td><span class="badge success">Stable</span></td></tr><tr><td>Departure Zone B</td><td>96%</td><td>2</td><td>Assigned</td><td><span class="badge success">Stable</span></td></tr><tr><td>Arafat Camp 12</td><td>89%</td><td>5</td><td>Assigned</td><td><span class="badge warning">Attention</span></td></tr><tr><td>Mina Sector 4</td><td>94%</td><td>4</td><td>Assigned</td><td><span class="badge info">Monitoring</span></td></tr></tbody></table></div></section>
+    <section id="incidents" class="screen"><div class="card"><h3>Incident Management</h3><table><thead><tr><th>ID</th><th>Sector</th><th>Incident</th><th>Priority</th><th>Owner</th><th>Status</th></tr></thead><tbody><tr><td>INC-2201</td><td>Arafat</td><td>Worker shortage during shift change</td><td><span class="badge danger">High</span></td><td>Workforce Coordinator</td><td>Open</td></tr><tr><td>INC-2200</td><td>Mina</td><td>Delayed attendance confirmation</td><td><span class="badge warning">Medium</span></td><td>Field Supervisor</td><td>In Progress</td></tr><tr><td>INC-2198</td><td>Departure</td><td>Contractor replacement request</td><td><span class="badge info">Medium</span></td><td>Contractor Manager</td><td>Resolved</td></tr></tbody></table></div></section>
+    <section id="reports" class="screen"><div class="grid three"><div class="card"><h3>Operational Report</h3><p>Workforce productivity, allocation, and sector readiness.</p><button class="btn secondary">Export PDF</button></div><div class="card"><h3>Compliance Report</h3><p>Quantitative and qualitative validation summary.</p><button class="btn secondary">Export PDF</button></div><div class="card"><h3>Contractor Report</h3><p>Contractor scoring, readiness, and performance history.</p><button class="btn secondary">Export PDF</button></div></div></section>
+    
+    <section id="admin" class="screen">
+      <div class="grid cards4">
+        <div class="card metric-card">
+          <div class="metric-head"><div class="metric-icon icon-blue">👤</div><div class="metric-title">System Users</div></div>
+          <div><div class="metric-value">124</div><div class="metric-sub sub-blue">Active accounts</div></div>
+        </div>
+        <div class="card metric-card">
+          <div class="metric-head"><div class="metric-icon icon-purple">🔐</div><div class="metric-title">Roles</div></div>
+          <div><div class="metric-value">7</div><div class="metric-sub sub-purple">Configured roles</div></div>
+        </div>
+        <div class="card metric-card">
+          <div class="metric-head"><div class="metric-icon icon-green">🧾</div><div class="metric-title">Audit Logs</div></div>
+          <div><div class="metric-value">3,842</div><div class="metric-sub sub-green">Tracked actions</div></div>
+        </div>
+        <div class="card metric-card">
+          <div class="metric-head"><div class="metric-icon icon-orange">🔔</div><div class="metric-title">Notification Rules</div></div>
+          <div><div class="metric-value">12</div><div class="metric-sub sub-orange">Active rules</div></div>
+        </div>
+      </div>
+
+      <div style="height:16px"></div>
+
+      <div class="grid two">
+        <div class="card">
+          <h3>Create / Update User</h3>
+          <div class="form-grid">
+            <div class="field"><label>Full Name</label><input value="New User"></div>
+            <div class="field"><label>Email / Username</label><input value="user@qowa.local"></div>
+            <div class="field"><label>Role</label>
+              <select><option>Admin</option>
+                <option>Operations Manager</option>
+                <option>Service Center Coordinator</option>
+                <option>Workforce Coordinator</option>
+                <option>Contractor Manager</option>
+                <option>Scheduler</option>
+                <option>Field Supervisor</option>
+                <option>Quality & Compliance Officer</option></select>
+            </div>
+            <div class="field"><label>Account Status</label>
+              <select><option>Active</option><option>Suspended</option><option>Pending Activation</option></select>
+            </div>
+            <div class="field"><label>Service Center No. / Department</label><input value="SC-05 / Workforce Dept."></div>
+            <div class="field"><label>Access Expiry Date</label><input type="date"></div>
+            <div class="field full"><label>Admin Notes</label><textarea>Assign role-based access according to the user's operational responsibility.</textarea></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn" onclick="demoAlert('User account saved successfully.')">Save User</button>
+            <button class="btn secondary">Reset Password</button>
+            <button class="btn outline">Deactivate</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Role Management</h3>
+          <table>
+            <thead><tr><th>Role</th><th>Access Scope</th><th>Status</th></tr></thead>
+            <tbody><tr><td>Admin</td><td>Full system administration</td><td><span class="badge success">Active</span></td></tr>
+              <tr><td>Operations Manager</td><td>Dashboard, Reports, Incidents</td><td><span class="badge success">Active</span></td></tr>
+              <tr><td>Service Center Coordinator</td><td>Service Center workforce requests only</td><td><span class="badge success">Active</span></td></tr>
+              <tr><td>Workforce Coordinator</td><td>Requests, Scheduling, Schedule Maintenance, Attendance, Incidents</td><td><span class="badge success">Active</span></td></tr>
+              <tr><td>Contractor Manager</td><td>Contractors, Company Qualification, Training</td><td><span class="badge success">Active</span></td></tr>
+              <tr><td>Scheduler</td><td>Scheduling and Schedule Maintenance</td><td><span class="badge success">Active</span></td></tr>
+              <tr><td>Field Supervisor</td><td>Attendance, Incidents</td><td><span class="badge success">Active</span></td></tr>
+              <tr><td>Quality & Compliance Officer</td><td>Compliance, Contractors, Reports</td><td><span class="badge success">Active</span></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="height:16px"></div>
+
+      <div class="grid two">
+        <div class="card">
+          <h3>System Configuration</h3>
+          <table>
+            <thead><tr><th>Setting</th><th>Current Value</th><th>Admin Action</th></tr></thead>
+            <tbody>
+              <tr><td>Hajj Season</td><td>1446H / 2025</td><td><span class="badge info">Editable</span></td></tr>
+              <tr><td>Default Supervisor Ratio</td><td>1 supervisor : 12 workers</td><td><span class="badge info">Editable</span></td></tr>
+              <tr><td>Holy Sites Worker Ratio</td><td>1 worker : 20 pilgrims</td><td><span class="badge info">Editable</span></td></tr>
+              <tr><td>Compliance Warning Threshold</td><td>Below 85%</td><td><span class="badge info">Editable</span></td></tr>
+              <tr><td>Session Timeout</td><td>30 minutes</td><td><span class="badge info">Editable</span></td></tr>
+              <tr><td>Audit Log Retention</td><td>12 months</td><td><span class="badge info">Editable</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>Audit Logs</h3>
+          <table>
+            <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Module</th></tr></thead>
+            <tbody>
+              <tr><td>10:30 AM</td><td>System Admin</td><td>Updated role permissions</td><td>Admin</td></tr>
+              <tr><td>10:12 AM</td><td>Workforce Coordinator</td><td>Saved Mina allocation</td><td>Schedule Maintenance</td></tr>
+              <tr><td>09:55 AM</td><td>Contractor Manager</td><td>Reviewed Ajeer certificate</td><td>Company Qualification</td></tr>
+              <tr><td>09:40 AM</td><td>Service Center</td><td>Submitted departure workforce request</td><td>Service Center</td></tr>
+              <tr><td>09:15 AM</td><td>Compliance Officer</td><td>Validated supervisor ratio</td><td>Compliance</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    
+      <div style="height:16px"></div>
+      <div class="card">
+        <h3>Process Role Mapping</h3>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Process Step</th><th>Responsible Role</th><th>Prototype Access</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Workforce Request Submission</td><td>Service Center Coordinator</td><td>Service Center</td></tr>
+            <tr><td>2</td><td>Request Review & Validation</td><td>Workforce Coordinator</td><td>Workforce, Scheduling</td></tr>
+            <tr><td>3</td><td>Contractor Coordination</td><td>Contractor Manager</td><td>Contractors, Company Qualification</td></tr>
+            <tr><td>4</td><td>Workforce Planning & Scheduling</td><td>Scheduler</td><td>Scheduling, Schedule Maintenance</td></tr>
+            <tr><td>5</td><td>Workforce Deployment</td><td>Field Supervisor</td><td>Attendance, Incidents</td></tr>
+            <tr><td>6</td><td>Supervision & Monitoring</td><td>Field Supervisor</td><td>Attendance, Incidents</td></tr>
+            <tr><td>7</td><td>Compliance & Performance Review</td><td>Quality & Compliance Officer</td><td>Compliance, Reports</td></tr>
+            <tr><td>8</td><td>Reporting & Case Closure</td><td>Operations Manager</td><td>Dashboard, Reports, Incidents</td></tr>
+            <tr><td>-</td><td>System Administration</td><td>Admin</td><td>All modules and settings</td></tr>
+          </tbody>
+        </table>
+      </div>
+</section>
+  </main>
+</div>
+<script>
+const titles={dashboard:"KPI Dashboard",serviceCenter:"Service Center Dashboard",requests:"Workforce Requests",scheduling:"Smart Scheduling",scheduleMaintenance:"Schedule Maintenance",compliance:"Compliance",contractors:"Contractor Readiness",contractorQualification:"Workforce Company Qualification",training:"Training Readiness",field:"Attendance Monitoring",incidents:"Incident Management",reports:"Reports",admin:"Settings"};
+const subtitles={dashboard:"Real-time performance overview",serviceCenter:"Track own workforce requests and request types",requests:"View and manage workforce demand",scheduling:"Allocation recommendations and scheduling accuracy",scheduleMaintenance:"Coordinator schedule setup by service center, hour, workforce count, and camp pilgrim volume",compliance:"Quantitative and qualitative compliance validation",contractors:"Monitor contractor qualification and readiness",contractorQualification:"Manage workforce company qualification, required certificates, and training readiness",training:"Training status and completion tracking",field:"Attendance and field operational visibility",incidents:"Register and resolve operational incidents",reports:"Export operational and governance reports",admin:"Users, permissions, and system settings"};
+const roleAccess = {
+  "Admin": ["dashboard","serviceCenter","requests","scheduling","scheduleMaintenance","compliance","contractors","contractorQualification","training","field","incidents","reports","admin"],
+  "Operations Manager": ["dashboard","reports","incidents"],
+  "Service Center Coordinator": ["serviceCenter"],
+  "Workforce Coordinator": ["requests","scheduling","scheduleMaintenance","field","incidents"],
+  "Contractor Manager": ["contractors","contractorQualification","training"],
+  "Scheduler": ["scheduling","scheduleMaintenance"],
+  "Field Supervisor": ["field","incidents"],
+  "Quality & Compliance Officer": ["compliance","contractors","reports"]
+};
+
+const roleDefaultScreen = {
+  "Admin": "admin",
+  "Operations Manager": "dashboard",
+  "Service Center Coordinator": "serviceCenter",
+  "Workforce Coordinator": "requests",
+  "Contractor Manager": "contractorQualification",
+  "Scheduler": "scheduleMaintenance",
+  "Field Supervisor": "field",
+  "Quality & Compliance Officer": "compliance"
+};
+
+let currentRole = "Executive Manager";
+
+function applyRoleAccess(role){
+  const allowed = roleAccess[role] || ["dashboard"];
+  document.querySelectorAll(".menu button").forEach(btn=>{
+    const match = btn.getAttribute("onclick")?.match(/showScreen\('([^']+)'/);
+    const screenId = match ? match[1] : "";
+    btn.classList.toggle("hidden", !allowed.includes(screenId));
+    btn.classList.remove("active");
+  });
+}
+
+function login(){
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("appScreen").classList.remove("hidden");
+
+  const selectedRole = document.getElementById("role").value;
+  currentRole = selectedRole;
+  applyRoleAccess(selectedRole);
+
+  const user = document.getElementById("username").value || "waeel.andargiri";
+
+  if(selectedRole === "Admin"){
+    document.getElementById("userName").textContent = "System Admin";
+    document.getElementById("userRole").textContent = "Administrator";
+  }else if(selectedRole === "Operations Manager"){
+    document.getElementById("userName").textContent = "Operations Manager";
+    document.getElementById("userRole").textContent = "SANA";
+  }else{
+    document.getElementById("userName").textContent = user.replace("."," ");
+    document.getElementById("userRole").textContent = selectedRole;
+  }
+
+  const defaultScreen = roleDefaultScreen[selectedRole] || "dashboard";
+  const btn = [...document.querySelectorAll(".menu button:not(.hidden)")]
+    .find(b => b.getAttribute("onclick")?.includes(`'${defaultScreen}'`));
+
+  showScreen(defaultScreen, btn);
+}
+
+function showScreen(id,btn){
+  const allowed = roleAccess[currentRole] || ["dashboard"];
+  if(!allowed.includes(id)){
+    alert("Access denied for this role.");
+    return;
+  }
+
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  const target=document.getElementById(id);
+  if(target) target.classList.add("active");
+
+  document.querySelectorAll(".menu button").forEach(b=>b.classList.remove("active"));
+  if(btn) btn.classList.add("active");
+
+  document.getElementById("pageTitle").textContent=titles[id]||"Qowa";
+  document.getElementById("pageSubtitle").textContent=subtitles[id]||"";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function signOut(){
+  document.getElementById("appScreen").classList.add("hidden");
+  document.getElementById("loginScreen").classList.remove("hidden");
+
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById("dashboard").classList.add("active");
+
+  document.querySelectorAll(".menu button").forEach(b=>{
+    b.classList.remove("active");
+    b.classList.remove("hidden");
+  });
+
+  const btn=[...document.querySelectorAll(".menu button")].find(b=>b.textContent.includes("Dashboard"));
+  if(btn) btn.classList.add("active");
+
+  currentRole = "Executive Manager";
+  document.getElementById("pageTitle").textContent="KPI Dashboard";
+  document.getElementById("pageSubtitle").textContent="Real-time performance overview";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function calculateHolyWorkers(){
+  const pilgrims = parseInt(document.getElementById("pilgrimCount")?.value || "0", 10);
+  const workers = Math.ceil(pilgrims / 20);
+  const supervisors = Math.ceil(workers / 12);
+  if(document.getElementById("suggestedWorkers")) document.getElementById("suggestedWorkers").value = workers;
+  if(document.getElementById("suggestedSupervisors")) document.getElementById("suggestedSupervisors").value = supervisors;
+}
+function demoAlert(msg){alert(msg)}
+</script>
+</body>
+</html>
